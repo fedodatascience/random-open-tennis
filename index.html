@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Random Open tennis</title>
-<meta name="claude:search" content="A 3D-perspective arcade tennis game played in the browser with a finger, mouse or keyboard. Each match draws a random court (clay, grass, night hard court, ice or the Moon) and a random cartoon opponent. Uses real tennis scoring, timed serves and an aim marker. Colourful illustrated stadium look, similar to classic console tennis games.">
+<meta name="claude:search" content="A 3D-perspective arcade tennis game played in the browser with a finger, mouse or keyboard. Each match draws a random court (clay, grass, night hard court, ice or the Moon) and a random playing style for the rival. The two players are Matej and David, and you choose which one to play as. Uses real tennis scoring, timed serves and an aim marker. Colourful illustrated stadium look, similar to classic console tennis games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
 <style>
 :root{color-scheme:dark;--ball:#dcf53c;--ink:#fff;--deep:#16243f}
@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 #menu dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0 0 14px}
 dt{color:#b9c6e2}dd{margin:0}dd b{display:block;font-size:18px;line-height:1.25}
 .row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
-#len button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep)}
 #play{background:var(--ball);color:#1b2600;font-size:19px;flex:2}
 #rec{margin:12px 0 0!important;color:#b9c6e2;font-size:14px}
 </style>
@@ -51,7 +51,8 @@ dt{color:#b9c6e2}dd{margin:0}dd b{display:block;font-size:18px;line-height:1.25}
   <h1 id="ttl">Random Open</h1>
   <p id="how">Slide to run. Stop a little left or right of the bounce ring to aim, and get there early to hit harder.</p>
   <dl><dt>Court</dt><dd id="mc"></dd><dt>Rival</dt><dd id="mo"></dd></dl>
-  <div class="row" id="len" role="group" aria-label="Match length"></div>
+  <div class="row seg" id="who" role="group" aria-label="Who you play as"></div>
+  <div class="row seg" id="len" role="group" aria-label="Match length"></div>
   <div class="row"><button id="play">Play</button><button id="mix">Shuffle</button></div>
   <p id="rec"></p>
 </main>
@@ -75,7 +76,8 @@ const RIVALS=[
  {n:'Captain Dropshot',d:'Loves a sneaky short ball.',sp:3.8,pw:.05,er:.06,ag:.7,drop:.3,shirt:'#3f7bf0',hair:'#1c1c28',skin:'#dba67a',hat:'cap'}];
 const ME={shirt:'#ffffff',hair:'#3b2418',skin:'#e0ac82',hat:'band'};
 
-let store={w:0,l:0,rally:0,len:3,snd:true};
+const NAMES=['Matej','David'],nm=i=>NAMES[i?1-store.me:store.me];   // nm(0) = the one you control, nm(1) = the rival
+let store={me:0,w:0,l:0,rally:0,len:3,snd:true};
 try{Object.assign(store,JSON.parse(localStorage.getItem('random-open')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('random-open',JSON.stringify(store))}catch(e){}};
 
@@ -149,22 +151,22 @@ function clap(){if(!store.snd||!AC)return;try{const n=AC.sampleRate*1.1|0,b=AC.c
 /* ---------- rules ---------- */
 const PT=['0','15','30','40'];
 function pts(i){const a=S.p[i],b=S.p[1-i];return a>3||b>3||(a==3&&b==3)?(a>b?'Ad':'40'):PT[a]}
-function hud(){$('board').innerHTML=[['You',0],[O.n,1]].map(([n,i])=>`<div class="n ${S.srv==i?'s':''}">${n}</div><div class="g">${S.g[i]}</div><div class="p">${pts(i)}</div>`).join('')}
+function hud(){$('board').innerHTML=[[nm(0),0],[nm(1),1]].map(([n,i])=>`<div class="n ${S.srv==i?'s':''}">${n}</div><div class="g">${S.g[i]}</div><div class="p">${pts(i)}</div>`).join('')}
 function call(a='',b=''){const e=$('call').children;e[0].textContent=a;e[1].textContent=b}
 const side=()=>(S.p[0]+S.p[1])%2?-1:1;       // 1 = deuce court
 function setup(){reset();mode='serve';rally=0;wait=1.1;const s=side();
  if(S.srv==0){me.x=s*1.1;me.y=-.3;op.x=op.gx=-s*2.6;op.y=op.gy=25;call('','Tap to toss the ball')}
- else{op.x=op.gx=-s*1.1;op.y=op.gy=24.3;me.x=s*2.4;me.y=-1.5;ptr=null;call('',O.n+' to serve')}
+ else{op.x=op.gx=-s*1.1;op.y=op.gy=24.3;me.x=s*2.4;me.y=-1.5;ptr=null;call('',nm(1)+' to serve')}
  hud()}
 function point(w,why){if(mode!='rally')return;mode='dead';wait=1.9;ball.live=false;store.rally=Math.max(store.rally,rally);save();
  S.p[w]++;const a=S.p[w],b=S.p[1-w];let sub='';
  if(w==0){cheer=1.6;clap()}else snd(200,.3,.12,'sine',110);
  if(a>=4&&a-b>=2){S.g[w]++;S.p=[0,0];S.srv=1-S.srv;
   if(S.g[w]>=store.len){hud();call(why,'');w?store.l++:store.w++;save();wait=1e9;setTimeout(()=>finish(w),1500);return}
-  sub=(w?O.n+' takes':'You take')+' the game'}
- else{const x=pts(0),y=pts(1);sub=x=='40'&&y=='40'?'Deuce':x=='Ad'?'Advantage you':y=='Ad'?'Advantage '+O.n:x==y?x+' all':x+' – '+y}
+  sub=nm(w)+' takes the game'}
+ else{const x=pts(0),y=pts(1);sub=x=='40'&&y=='40'?'Deuce':x=='Ad'?'Advantage '+nm(0):y=='Ad'?'Advantage '+nm(1):x==y?x+' all':x+' – '+y}
  hud();call(why,sub)}
-function finish(w){mode='menu';call();$('hud').hidden=true;$('menu').hidden=false;$('ttl').textContent=w?O.n+' wins':'You win!';$('how').textContent=`Final score ${S.g[0]} – ${S.g[1]}. ${w?'Shuffle for a new draw or ask for a rematch.':'The crowd wants another one.'}`;$('play').textContent='Rematch';menu()}
+function finish(w){mode='menu';call();$('hud').hidden=true;$('menu').hidden=false;$('ttl').textContent=nm(w)+(w?' wins':' wins!');$('how').textContent=`Final score ${S.g[0]} – ${S.g[1]}. ${w?'Shuffle for a new draw or ask for a rematch.':'The crowd wants another one.'}`;$('play').textContent='Rematch';menu()}
 
 /* ---------- ball ---------- */
 function shot(by,tx,ty,T){const b=ball;b.by=by;b.b=0;b.t=0;b.live=true;const g=C.g;
@@ -269,10 +271,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 $('pau').onclick=e=>{pause(!paused);e.currentTarget.blur()};
 function sndUi(){$('snd').textContent=store.snd?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',store.snd)}
 $('snd').onclick=e=>{store.snd=!store.snd;save();sndUi();e.currentTarget.blur()};
-function menu(){$('mc').innerHTML=`<b>${C.n}</b>${C.d}`;$('mo').innerHTML=`<b>${O.n}</b>${O.d}`;
+function menu(){$('mc').innerHTML=`<b>${C.n}</b>${C.d}`;$('mo').innerHTML=`<b>${nm(1)}</b>Playing like ${O.n}. ${O.d}`;
+ $('who').innerHTML=NAMES.map((n,i)=>`<button id="who${i}" data-i="${i}" aria-pressed="${store.me==i}">Play as ${n}</button>`).join('');
  $('len').innerHTML=[1,3,6].map(n=>`<button id="len${n}" data-n="${n}" aria-pressed="${store.len==n}">${n==1?'One game':'First to '+n}</button>`).join('');
  $('rec').textContent=store.w+store.l?`${store.w} won, ${store.l} lost. Longest rally ${store.rally} shots.`:'Arrow keys and space work too on a laptop.'}
 $('len').onclick=e=>{const n=e.target.dataset.n;if(n){store.len=+n;save();menu();$('len'+n).focus()}};
+$('who').onclick=e=>{const i=e.target.dataset.i;if(i){store.me=+i;save();menu();$('who'+i).focus()}};
 $('mix').onclick=()=>{C=pick(COURTS.filter(c=>c!=C));O=pick(RIVALS.filter(o=>o!=O));$('ttl').textContent='Random Open';$('play').textContent='Play';reset();size();menu();snd(500,.08,.15)};
 function begin(s){S=s||{p:[0,0],g:[0,0],srv:Math.random()<.5?0:1};$('menu').hidden=true;$('hud').hidden=false;$('play').blur();paused=false;$('pau').textContent='Pause';setup()}
 $('play').onclick=()=>{snd(600,.1,.2);begin()};
