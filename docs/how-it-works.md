@@ -4,7 +4,7 @@ Everything is in `index.html`: styles, page markup and one script, with no libra
 
 ## A match
 
-1. **Menu.** Pick a player, a match length (one game, first to 3 or first to 6) and optionally Shuffle. Shuffle always changes both the court and the rival's style.
+1. **Menu.** Pick an event, a player, a match length (one game, first to 3 or first to 6) and optionally Shuffle. Shuffle always changes the rival's style and, in the Random Open, the court. Switching event also makes a new draw.
 2. **Server.** Chosen at random for the first game, then alternates each game.
 3. **Points.** 0, 15, 30, 40, deuce and advantage, as in real tennis.
 4. **Winning.** The first player to the chosen number of games wins. There is no two-game margin, tie-break or set.
@@ -29,7 +29,7 @@ menu -> serve -> toss -> rally -> dead -> serve (next point)
 
 ## Courts
 
-Set in `COURTS`.
+Random Open courts are set in `COURTS`. The Žilina court is separate, in `ZILINA`, so it is never drawn at random. `court()` picks the right one for the chosen event.
 
 | Court | Surface | Gravity `g` | Bounce height `cor` | Speed kept `fr` | Flight time `tm` | Grip `grip` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ Set in `COURTS`.
 | Harbour Nights | Hard | 9.8 | 0.74 | 0.70 | 1.00 | 14 |
 | Glacier Rink | Ice | 9.8 | 0.55 | 0.86 | 1.06 | 2.6 |
 | Sea of Tranquility | Moon | 4.0 | 0.86 | 0.66 | 1.50 | 7 |
+| Žilina (Žilina Open only) | Clay | 9.8 | 0.78 | 0.66 | 1.03 | 14 |
 
 Higher `tm` means slower shots. Lower `grip` means more sliding. The rival's grip never drops below 6, so ice affects you more than the rival.
 
@@ -82,6 +83,7 @@ Kept only in the player's browser, in `localStorage` under `random-open`:
 
 | Key | Meaning |
 | --- | --- |
+| `ev` | Chosen event: 0 Random Open, 1 Žilina Open |
 | `me` | Chosen player: 0 Matej, 1 David |
 | `w`, `l` | Matches won and lost |
 | `rally` | Longest rally, in shots, serve included |
@@ -93,12 +95,12 @@ Kept only in the player's browser, in `localStorage` under `random-open`:
 | Section of the script | What it does | Main functions |
 | --- | --- | --- |
 | Top | Courts, rivals, names, saved data, state | `reset` |
-| camera | Turns court metres into screen pixels, paints the background once per size | `P`, `size`, `paint`, `art` |
+| camera | Turns court metres into screen pixels, paints the background once per size | `P`, `size`, `paint`, `art`, `zilina` |
 | sound | Generated effects, no audio files | `snd`, `clap` |
 | rules | Scoring, server, messages, end of match | `setup`, `point`, `finish`, `hud` |
 | ball | Shots, serves, movement, bounces, hits | `shot`, `hitMe`, `hitOp`, `step` |
 | drawing | Players, ball, net, rings | `man`, `drawBall`, `net`, `draw` |
-| input | Touch, mouse, keyboard, pause, menu | `act`, `pause`, `menu`, `begin` |
+| input | Touch, mouse, keyboard, pause, menu | `act`, `pause`, `menu`, `deal`, `begin` |
 | boot | Animation loop and start | `loop`, `start` |
 
 **Coordinates** are in metres. `x` runs left to right with 0 at the centre, `y` runs from your baseline (0) to the rival's (24) with the net at 12, and `z` is height.
@@ -113,7 +115,8 @@ In the scores and point code, player `0` is always you and `1` is the rival, who
 | --- | --- |
 | Player names | `NAMES` |
 | Your character's look | `ME` |
-| Add a court | A row in `COURTS`. `art` must be one of `bay`, `meadow`, `city`, `ice`, `moon`, or a new scene in `art()` |
+| Event names | `EVENTS` |
+| Add a Random Open court | A row in `COURTS`. `art` must be one of `bay`, `meadow`, `city`, `ice`, `moon`, or a new scene in `art()` |
 | Add a rival style | A row in `RIVALS`. `hat` can be `bun`, `band`, `tail` or `cap` |
 | Match lengths | The `[1,3,6]` list in `menu()` |
 | Your speed | `5.6` in `step()` |

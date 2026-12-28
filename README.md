@@ -1,8 +1,15 @@
 # Random Open
 
-A small browser tennis game. Every match draws a random court and a random playing style for the rival. The players are Matej and David, and you choose which one to be.
+A small browser tennis game. The players are Matej and David, and you choose which one to be.
 
 **Play:** https://fedodatascience.github.io/random-open-tennis/
+
+## Events
+
+- **Random Open:** every match draws one of five courts, from clay to the Moon.
+- **Žilina Open:** always on clay in Žilina, with the old town and Malá Fatra behind the stands.
+
+The rival's playing style is random in both.
 
 ## Controls
 

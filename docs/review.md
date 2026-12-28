@@ -6,6 +6,8 @@ Reviewed on 28 December 2026, at commit `48c547d`. The review itself changed no 
 
 The game is complete and playable. It looks good, the five courts feel different, and it needs no build or server. The main weakness is difficulty: **the rival almost never wins a point through its own play, except on ice.** It also found small pause bugs, now fixed, and some keyboard gaps.
 
+The Žilina Open was added after this review. The same simulation on its court gives the same result as the other non-ice courts: 100% of points won against every rival style.
+
 ## What was tested
 
 - Read all of the code.
