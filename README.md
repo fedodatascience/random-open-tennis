@@ -11,7 +11,7 @@ A small browser tennis game. Every match draws a random court and a random playi
 | Run left or right | Slide | Arrow keys or A / D |
 | Toss the serve, then hit it | Tap, then tap again at the top | Space or Enter, twice |
 | Aim the serve | Tap left or right on the second tap | Not available (random) |
-| Pause / resume | Pause button; tap the court to resume | P or Esc |
+| Pause / resume | Pause button; tap the court to resume | P or Esc; Space or Enter also resume |
 
 You swing automatically when you are close enough to the ball. Your part is where you stand and how early you get there:
 

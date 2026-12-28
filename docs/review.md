@@ -1,10 +1,10 @@
 # Game review
 
-Reviewed on 28 December 2026, at commit `48c547d`. No game code was changed.
+Reviewed on 28 December 2026, at commit `48c547d`. The review itself changed no game code. Problems 2, 3 and 5 have since been fixed, as marked below.
 
 ## Summary
 
-The game is complete and playable. It looks good, the five courts feel different, and it needs no build or server. The main weakness is difficulty: **the rival almost never wins a point through its own play, except on ice.** There are also two small pause bugs and some keyboard gaps.
+The game is complete and playable. It looks good, the five courts feel different, and it needs no build or server. The main weakness is difficulty: **the rival almost never wins a point through its own play, except on ice.** It also found small pause bugs, now fixed, and some keyboard gaps.
 
 ## What was tested
 
@@ -42,15 +42,15 @@ Ranges cover the five rivals, with serving and receiving combined.
 | # | Problem | Status | Where |
 | --- | --- | --- | --- |
 | 1 | The rival is too easy to beat, as above | Measured | `RIVALS`, `hitOp()`, `step()` |
-| 2 | Pausing just after a "Perfect!" serve makes the "Paused" message disappear. After resuming, "Perfect!" stays on screen until the next message | Reproduced | Timer in `serveMe()` |
-| 3 | Pausing right after the last point does not hold the game: the result screen still appears | Reproduced | Timer in `point()` |
+| 2 | Pausing just after a "Perfect!" serve makes the "Paused" message disappear. After resuming, "Perfect!" stays on screen until the next message | **Fixed** | Timer in `serveMe()` |
+| 3 | Pausing right after the last point does not hold the game: the result screen still appears | **Fixed** | Timer in `point()` |
 | 4 | Keyboard players cannot aim the serve. Its direction is random | From the code | `serveMe()` |
 
 ### Smaller
 
 | # | Problem | Status | Where |
 | --- | --- | --- | --- |
-| 5 | Space and Enter do not resume a paused game, although tapping the court does | Reproduced | `act()` |
+| 5 | Space and Enter do not resume a paused game, although tapping the court does | **Fixed** | `act()` |
 | 6 | After a match, keyboard focus is not on Rematch, so you have to Tab to it | Reproduced | `finish()` |
 | 7 | Wins, losses and longest rally are shared, so Matej and David do not have separate records | Reproduced | `store` |
 | 8 | In phone landscape, messages cover part of the net and far court | Seen | `#call` style |
@@ -67,7 +67,7 @@ Ranges cover the five rivals, with serving and receiving combined.
 
 ## Suggested order
 
-1. Fix the pause bugs (2, 3 and 5). They are small and safe.
+1. ~~Fix the pause bugs (2, 3 and 5).~~ Done.
 2. Rebalance the rival (1): for example a slower player, less reach or harder rival shots, then repeat the simulation. An Easy / Normal / Hard choice would suit players of different levels.
 3. Add keyboard serve aiming (4) and clearer instructions (9).
 4. Keep separate records for Matej and David (7).
