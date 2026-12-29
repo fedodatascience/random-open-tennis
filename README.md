@@ -11,6 +11,10 @@ A small browser tennis game. The players are Matej and David, and you choose whi
 
 The rival's playing style is random in both.
 
+## Difficulty
+
+Choose Easy, Normal or Hard in the menu. Harder levels give the rival quicker feet, faster shots and fewer mistakes, and make you a little slower with a shorter reach. Normal is the default.
+
 ## Controls
 
 | Action | Touch or mouse | Keyboard |

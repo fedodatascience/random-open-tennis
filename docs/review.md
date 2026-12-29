@@ -8,6 +8,18 @@ The game is complete and playable. It looks good, the five courts feel different
 
 The Žilina Open was added after this review. The same simulation on its court gives the same result as the other non-ice courts: 100% of points won against every rival style.
 
+### Update, 29 December 2026: difficulty levels
+
+Problem 1 is addressed by Easy, Normal and Hard. Easy is the game as reviewed below. The levels were tuned with 16,200 simulated points and less perfect automatic players, which react late and misjudge where to stand. Points won, averaged over all six courts and five rival styles:
+
+| Simulated player | Reaction | Easy | Normal | Hard |
+| --- | --- | --- | --- | --- |
+| Beginner | 0.55 s | 81% | 39% | 20% |
+| Average | 0.40 s | 97% | 67% | 41% |
+| Good | 0.28 s | 99% | 87% | 67% |
+
+These skill profiles are estimates, not measurements of real people. Ice stays the hardest court on every level (a good player wins 26% of points there on Hard) and the Moon the easiest (99%).
+
 ## What was tested
 
 - Read all of the code.
@@ -43,7 +55,7 @@ Ranges cover the five rivals, with serving and receiving combined.
 
 | # | Problem | Status | Where |
 | --- | --- | --- | --- |
-| 1 | The rival is too easy to beat, as above | Measured | `RIVALS`, `hitOp()`, `step()` |
+| 1 | The rival is too easy to beat, as above | **Fixed** with difficulty levels | `RIVALS`, `hitOp()`, `step()` |
 | 2 | Pausing just after a "Perfect!" serve makes the "Paused" message disappear. After resuming, "Perfect!" stays on screen until the next message | **Fixed** | Timer in `serveMe()` |
 | 3 | Pausing right after the last point does not hold the game: the result screen still appears | **Fixed** | Timer in `point()` |
 | 4 | Keyboard players cannot aim the serve. Its direction is random | From the code | `serveMe()` |
@@ -70,6 +82,6 @@ Ranges cover the five rivals, with serving and receiving combined.
 ## Suggested order
 
 1. ~~Fix the pause bugs (2, 3 and 5).~~ Done.
-2. Rebalance the rival (1): for example a slower player, less reach or harder rival shots, then repeat the simulation. An Easy / Normal / Hard choice would suit players of different levels.
+2. ~~Rebalance the rival (1).~~ Done, with Easy, Normal and Hard.
 3. Add keyboard serve aiming (4) and clearer instructions (9).
 4. Keep separate records for Matej and David (7).
