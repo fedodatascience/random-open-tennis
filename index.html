@@ -53,6 +53,7 @@ dt{color:#b9c6e2}dd{margin:0}dd b{display:block;font-size:18px;line-height:1.25}
   <dl><dt>Court</dt><dd id="mc"></dd><dt>Rival</dt><dd id="mo"></dd></dl>
   <div class="row seg" id="ev" role="group" aria-label="Event"></div>
   <div class="row seg" id="who" role="group" aria-label="Who you play as"></div>
+  <div class="row seg" id="lvl" role="group" aria-label="Difficulty"></div>
   <div class="row seg" id="len" role="group" aria-label="Match length"></div>
   <div class="row"><button id="play">Play</button><button id="mix">Shuffle</button></div>
   <p id="rec"></p>
@@ -71,6 +72,12 @@ const COURTS=[
  {n:'Sea of Tranquility',d:'The Moon. Low gravity and enormous floaty arcs.',g:4,cor:.86,fr:.66,tm:1.5,grip:7,court:'#8e8c9c',out:'#6a6878',wall:'#3a3560',sky:['#07061a','#1d1840'],stand:'#28244a',art:'moon'}];
 /* Home court of the Žilina Open. Never drawn at random. Green and gold are the city's colours. */
 const ZILINA={n:'Žilina',d:'Clay under the Malá Fatra hills. A little quicker than the bay.',g:9.8,cor:.78,fr:.66,tm:1.03,grip:14,court:'#c9623a',out:'#a34a26',wall:'#14613a',sky:['#4f9fe0','#dff1fa'],stand:'#174a30',art:'zilina'};
+/* Difficulty. Rival: sp speed, er mistakes, tm shot time (all multipliers). You: run speed in m/s, reach in metres */
+const LEVELS=[
+ {n:'Easy',sp:1,er:1,tm:1,run:5.6,reach:1.7},
+ {n:'Normal',sp:1.1,er:.6,tm:.87,run:4.3,reach:1.3},
+ {n:'Hard',sp:1.2,er:.4,tm:.8,run:4,reach:1.1}];
+const lv=()=>LEVELS[store.lvl]||LEVELS[1];
 const EVENTS=['Random Open','Žilina Open'];     // store.ev picks one
 const RIVALS=[
  {n:'Gran Slam',d:'Slow feet, but aims for the lines.',sp:3.3,pw:.12,er:.05,ag:1,shirt:'#c86bd8',hair:'#e9e9f2',skin:'#f0c4a0',hat:'bun'},
@@ -81,7 +88,7 @@ const RIVALS=[
 const ME={shirt:'#ffffff',hair:'#3b2418',skin:'#e0ac82',hat:'band'};
 
 const NAMES=['Matej','David'],nm=i=>NAMES[i?1-store.me:store.me];   // nm(0) = the one you control, nm(1) = the rival
-let store={ev:0,me:0,w:0,l:0,rally:0,len:3,snd:true};
+let store={ev:0,lvl:1,me:0,w:0,l:0,rally:0,len:3,snd:true};
 try{Object.assign(store,JSON.parse(localStorage.getItem('random-open')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('random-open',JSON.stringify(store))}catch(e){}};
 
@@ -210,11 +217,11 @@ function shot(by,tx,ty,T){const b=ball;b.by=by;b.b=0;b.t=0;b.live=true;const g=C
  charge=0;op.react=by==0?R(.3,.52):0;op.miss=R(-.55,.55)}
 const incoming=()=>mode=='rally'&&ball.live&&ball.by==1;
 const REACH=1.7;
-function aimX(){return cl((ball.c.x-me.x)/REACH,-1,1)*5}
+function aimX(){return cl((ball.c.x-me.x)/lv().reach,-1,1)*5}
 function hitMe(){const q=cl(charge,0,1),x=aimX();me.sw=1;me.sd=ball.x>=me.x?1:-1;ball.z=cl(ball.z,.4,2.2);rally++;
  shot(0,x,R(20,21.5)+q*1.3,(1.38-.48*q-Math.min(rally,14)*.012)*C.tm);snd(420+q*260,.09,.3);if(q>.9)snd(140,.12,.25,'sine')}
 function hitOp(){const str=Math.min(1,Math.abs(ball.x-op.x)/REACH);op.sw=1;op.sd=ball.x>=op.x?1:-1;ball.z=cl(ball.z,.4,2.2);rally++;
- const e=O.er+.02+str*str*.13+Math.min(rally,24)*.006;let tx,ty,T=(1.14-O.pw*(1-str*.6)-Math.min(rally,18)*.018)*C.tm;
+ const e=(O.er+.02+str*str*.13+Math.min(rally,24)*.006)*lv().er;let tx,ty,T=(1.14-O.pw*(1-str*.6)-Math.min(rally,18)*.018)*C.tm*lv().tm;
  const dir=Math.random()<.4+O.ag*.35?(me.x>0?-1:1):pick([-1,1]);tx=dir*R(.4,1.4+2.4*O.ag);ty=R(2,5.5);
  if(O.drop&&Math.random()<O.drop){ty=R(7.5,9);T=1.5*C.tm}
  if(Math.random()<e){if(Math.random()<.5)tx=dir*R(4.5,5.6);else ty=R(-1.6,-.5)}
@@ -222,7 +229,7 @@ function hitOp(){const str=Math.min(1,Math.abs(ball.x-op.x)/REACH);op.sw=1;op.sd
 function serveMe(){const q=cl(1.15-Math.abs(tossT-.5)/.28,0,1),s=side();ball.z=2.7;me.sw=1;me.sd=1;mode='rally';
  let a=ptr==null?R(-1,1):cl((ptr-W/2)/(Math.min(W,sc*11)/2),-1,1);const x=-s*cl(2.1-s*a*1.7,.35,3.8);
  shot(0,x,R(16.2,17.6),(1.35-.55*q)*C.tm);rally=1;call(q>.85?'Perfect!':'');msgT=q>.85?.7:0;snd(q>.85?700:460,.1,.32)}
-function serveOp(){op.sw=1;op.sd=1;ball.x=op.x;ball.y=op.y;ball.z=2.7;mode='rally';shot(1,side()*R(.5,3.6),R(6.4,8),(1.2-O.pw*.6)*C.tm);rally=1;call();snd(420,.1,.28)}
+function serveOp(){op.sw=1;op.sd=1;ball.x=op.x;ball.y=op.y;ball.z=2.7;mode='rally';shot(1,side()*R(.5,3.6),R(6.4,8),(1.2-O.pw*.6)*C.tm*lv().tm);rally=1;call();snd(420,.1,.28)}
 
 function mv(p,gx,gy,sp,grip,dt){const w=cl((gx-p.x)*9,-sp,sp),u=cl((gy-p.y)*6,-7,7);p.vx+=(w-p.vx)*Math.min(1,grip*dt);p.vy+=(u-p.vy)*Math.min(1,12*dt);p.x=cl(p.x+p.vx*dt,-5.3,5.3);p.y+=p.vy*dt;p.run+=Math.hypot(p.vx,p.vy)*dt*3.2;p.sw=Math.max(0,p.sw-dt*3.4)}
 function step(dt){clock+=dt;cheer=Math.max(0,cheer-dt);if(msgT>0&&(msgT-=dt)<=0&&mode=='rally')call();marks=marks.filter(m=>(m.a-=dt*.9)>0);
@@ -232,11 +239,11 @@ function step(dt){clock+=dt;cheer=Math.max(0,cheer-dt);if(msgT>0&&(msgT-=dt)<=0&
  if(kx)gx=me.x+kx*2;else if(ptr!=null)gx=(ptr-W/2)/P(0,me.y)[2];
  if(still)gx=me.x,gy=me.y;
  if(incoming())gy=ball.c.y-.25;
- mv(me,gx,gy,5.6,C.grip,dt);
+ mv(me,gx,gy,lv().run,C.grip,dt);
  // rival
  if(ball.live&&ball.by==0){op.react-=dt;if(op.react<0){op.gx=ball.c.x+op.miss;op.gy=ball.c.y+.25}}else if(mode=='rally'){op.gx=ball.x*.12;op.gy=25}
  if(mode=='serve'&&S.srv==1){op.gx=op.x;op.gy=op.y}
- mv(op,op.gx,op.gy,O.sp,Math.max(C.grip,6),dt);
+ mv(op,op.gx,op.gy,O.sp*lv().sp,Math.max(C.grip,6),dt);
  if(mode=='serve'){const p=S.srv?op:me;ball.x=p.x+.35;ball.y=p.y;ball.z=1.1;
   if(S.srv==1&&(wait-=dt)<0){mode='toss';tossT=0}}
  else if(mode=='toss'){tossT+=dt/1.05;const p=S.srv?op:me;ball.x=p.x+.3;ball.y=p.y;ball.z=1.1+8.4*tossT*(1-tossT);
@@ -247,9 +254,9 @@ function step(dt){clock+=dt;cheer=Math.max(0,cheer-dt);if(msgT>0&&(msgT-=dt)<=0&
     if(mode=='rally'){const o=b.by;
      if(b.b==1){const far=o==0;if(Math.abs(b.x)>4.2||(far?b.y>24.1:b.y<-.1))point(1-o,'Out!')}
      else if(b.b==2)point(o,o==0?(rally==1?'Ace!':'Winner!'):(rally==1?'Ace':'Not up'))}}
-   if(mode=='rally'&&b.b==1&&b.t>=b.c.t-.05&&b.t<b.c.t+.13){const p=b.by?me:op;if(Math.abs(p.x-b.x)<REACH&&Math.abs(p.y-b.y)<2){b.by?hitMe():hitOp()}}
+   if(mode=='rally'&&b.b==1&&b.t>=b.c.t-.05&&b.t<b.c.t+.13){const p=b.by?me:op;if(Math.abs(p.x-b.x)<(b.by?lv().reach:REACH)&&Math.abs(p.y-b.y)<2){b.by?hitMe():hitOp()}}
    if(mode=='rally'&&b.t>7)point(b.by,'Point')}
-  if(incoming()&&Math.abs(ball.c.x-me.x)<REACH&&Math.abs(me.vx)<2)charge+=dt*1.25;
+  if(incoming()&&Math.abs(ball.c.x-me.x)<lv().reach&&Math.abs(me.vx)<2)charge+=dt*1.25;
   if(mode=='dead'&&(wait-=dt)<0)over==null?setup():finish(over)}
  trail.push([ball.x,ball.y,ball.z]);if(trail.length>9)trail.shift()}
 
@@ -284,7 +291,7 @@ function ring(x,y,r,col,w){const p=P(x,y);X.strokeStyle=col;X.lineWidth=w;X.begi
 function draw(){X.drawImage(bg,0,0,W,H);const j=cheer>0&&!calm;X.drawImage(crowd[0],0,j?-Math.abs(Math.sin(clock*11))*7:0,W,H);X.drawImage(crowd[1],0,j?-Math.abs(Math.cos(clock*11))*7:0,W,H);
  marks.forEach(m=>oval(P(m.x,m.y),.2,`rgba(255,255,255,${m.a*.5})`));
  if(incoming()){const c=ball.c,k=cl(charge,0,1);ring(c.x,c.y,.6,'#ffffffd0',2.5);if(k>0)ring(c.x,c.y,.6*k,'#dcf53c',4);
-  if(Math.abs(c.x-me.x)<REACH){const a=aimX(),bad=Math.abs(a)>4.2,q=P(a,21.5);ring(a,21.5,.55,bad?'#ff3b30':'#dcf53c',3);disc(X,q[0],q[1],3,bad?'#ff3b30':'#dcf53c')}}
+  if(Math.abs(c.x-me.x)<lv().reach){const a=aimX(),bad=Math.abs(a)>4.2,q=P(a,21.5);ring(a,21.5,.55,bad?'#ff3b30':'#dcf53c',3);disc(X,q[0],q[1],3,bad?'#ff3b30':'#dcf53c')}}
  if(mode=='toss'&&S.srv==0){const p=P(me.x+.3,me.y,3.2);X.strokeStyle=Math.abs(tossT-.5)<.1?'#dcf53c':'#ffffffc0';X.lineWidth=3;X.beginPath();X.arc(p[0],p[1],p[2]*.36,0,7);X.stroke()}
  if(mode!='menu')oval(P(ball.x,ball.y),.17,'#00000060');
  man(op,O,false);if(ball.y>12)drawBall();net();
@@ -307,9 +314,11 @@ $('snd').onclick=e=>{store.snd=!store.snd;save();sndUi();e.currentTarget.blur()}
 function menu(){$('mc').innerHTML=`<b>${C.n}</b>${C.d}`;$('mo').innerHTML=`<b>${nm(1)}</b>Playing like ${O.n}. ${O.d}`;
  $('who').innerHTML=NAMES.map((n,i)=>`<button id="who${i}" data-i="${i}" aria-pressed="${store.me==i}">Play as ${n}</button>`).join('');
  $('ev').innerHTML=EVENTS.map((n,i)=>`<button id="ev${i}" data-i="${i}" aria-pressed="${store.ev==i}">${n}</button>`).join('');
+ $('lvl').innerHTML=LEVELS.map((l,i)=>`<button id="lvl${i}" data-i="${i}" aria-pressed="${lv()==l}">${l.n}</button>`).join('');
  $('len').innerHTML=[1,3,6].map(n=>`<button id="len${n}" data-n="${n}" aria-pressed="${store.len==n}">${n==1?'One game':'First to '+n}</button>`).join('');
  $('rec').textContent=store.w+store.l?`${store.w} won, ${store.l} lost. Longest rally ${store.rally} shots.`:'Arrow keys and space work too on a laptop.'}
 $('len').onclick=e=>{const n=e.target.dataset.n;if(n){store.len=+n;save();menu();$('len'+n).focus()}};
+$('lvl').onclick=e=>{const i=e.target.dataset.i;if(i){store.lvl=+i;save();menu();$('lvl'+i).focus()}};
 $('who').onclick=e=>{const i=e.target.dataset.i;if(i){store.me=+i;save();menu();$('who'+i).focus()}};
 const HOW=$('how').textContent;
 function deal(){C=court();O=pick(RIVALS.filter(o=>o!=O));$('ttl').textContent=EVENTS[store.ev];$('how').textContent=HOW;$('play').textContent='Play';reset();size();menu();snd(500,.08,.15)}   // new draw for the chosen event

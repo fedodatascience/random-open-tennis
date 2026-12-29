@@ -4,7 +4,7 @@ Everything is in `index.html`: styles, page markup and one script, with no libra
 
 ## A match
 
-1. **Menu.** Pick an event, a player, a match length (one game, first to 3 or first to 6) and optionally Shuffle. Shuffle always changes the rival's style and, in the Random Open, the court. Switching event also makes a new draw.
+1. **Menu.** Pick an event, a player, a difficulty, a match length (one game, first to 3 or first to 6) and optionally Shuffle. Shuffle always changes the rival's style and, in the Random Open, the court. Switching event also makes a new draw.
 2. **Server.** Chosen at random for the first game, then alternates each game.
 3. **Points.** 0, 15, 30, 40, deuce and advantage, as in real tennis.
 4. **Winning.** The first player to the chosen number of games wins. There is no two-game margin, tie-break or set.
@@ -54,12 +54,22 @@ Set in `RIVALS`. The rival carries the name of the player you did not choose, an
 | Deuce Duncan | 4.5 | 0.18 | 0.04 | 0.85 | |
 | Captain Dropshot | 3.8 | 0.05 | 0.06 | 0.70 | 30% drop shots |
 
-Your own top speed is 5.6, faster than every rival.
+## Difficulty
+
+Set in `LEVELS`; `lv()` returns the chosen one. The rival values multiply the style's own numbers.
+
+| Level | Rival speed `sp` | Rival mistakes `er` | Rival shot time `tm` | Your speed `run` | Your reach `reach` |
+| --- | --- | --- | --- | --- | --- |
+| Easy | × 1 | × 1 | × 1 | 5.6 m/s | 1.7 m |
+| Normal | × 1.1 | × 0.6 | × 0.87 | 4.3 m/s | 1.3 m |
+| Hard | × 1.2 | × 0.4 | × 0.8 | 4.0 m/s | 1.1 m |
+
+Easy plays exactly as the game did before levels existed. A lower shot time means a faster ball. The rival's own reach is always 1.7 m.
 
 ## Your shots
 
-- **Reach:** you hit any ball within 1.7 m to either side. Forward and backward movement is automatic.
-- **Aim:** the distance between you and the ring, scaled so that 1.7 m aims 5 m from the centre. The sideline is at 4.115 m and balls past 4.2 m are out, so standing more than about 1.4 m from the ring sends the ball wide.
+- **Reach:** you hit any ball within your reach to either side (1.1 to 1.7 m, depending on difficulty). Forward and backward movement is automatic.
+- **Aim:** the distance between you and the ring, scaled so that your full reach aims 5 m from the centre. The sideline is at 4.115 m and balls past 4.2 m are out, so using more than 84% of your reach sends the ball wide. Aiming is therefore more sensitive on harder levels.
 - **Power:** builds while the ring is within reach and you are moving slower than 2 m/s. It takes 0.8 seconds to fill.
 - **Pace:** shots get slightly faster as a rally goes on, up to 14 shots.
 
@@ -75,6 +85,8 @@ After your shot, the rival waits 0.3 to 0.52 seconds, then runs to where the bal
 base error + 0.02 + 0.13 * stretch² + 0.006 * rally length (up to 24)
 ```
 
+The result is multiplied by the level's `er`.
+
 `stretch` runs from 0 (ball at its feet) to 1 (ball at full reach). Making the rival run therefore causes more errors. It hits towards the side you are not on more often than not.
 
 ## Saved data
@@ -84,6 +96,7 @@ Kept only in the player's browser, in `localStorage` under `random-open`:
 | Key | Meaning |
 | --- | --- |
 | `ev` | Chosen event: 0 Random Open, 1 Žilina Open |
+| `lvl` | Difficulty: 0 Easy, 1 Normal, 2 Hard |
 | `me` | Chosen player: 0 Matej, 1 David |
 | `w`, `l` | Matches won and lost |
 | `rally` | Longest rally, in shots, serve included |
@@ -119,6 +132,6 @@ In the scores and point code, player `0` is always you and `1` is the rival, who
 | Add a Random Open court | A row in `COURTS`. `art` must be one of `bay`, `meadow`, `city`, `ice`, `moon`, or a new scene in `art()` |
 | Add a rival style | A row in `RIVALS`. `hat` can be `bun`, `band`, `tail` or `cap` |
 | Match lengths | The `[1,3,6]` list in `menu()` |
-| Your speed | `5.6` in `step()` |
-| Your reach | `REACH` (also applies to the rival) |
+| Difficulty, including your speed and reach | `LEVELS` |
+| The rival's reach | `REACH` |
 | Rival mistakes | `er` per style, or the formula in `hitOp()` |
